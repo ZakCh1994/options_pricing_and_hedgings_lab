@@ -1,10 +1,12 @@
 # Quant training progress
 
-Last updated: 27 November 2026.
+Last updated: 6 December 2026.
 
 ## Current focus and next step
 
-**Current position.** Project 5, the bond book under a yield curve twist, is complete as guided practice. The case prices, signed position P&Ls and book total were independently verified. Project 4 was completed as guided practice on 24 November.
+**Current position.** Project 6, Trigger Note cash-flow reconciliation, is complete as guided practice. The notebook reports all 11 cash-flow rows, illustrates coupon memory and explains how the worst-of index determines principal at maturity. Projects 4 and 5 are also complete as guided practice.
+
+**Next practice.** Revisit scalar selection with `.loc` and `.iloc`, and write a small pytest check for a boundary or termination rule from a fresh example.
 
 **Project 3 continuity:** multi-period European call/put pricers and benchmark/parity assertions remain in `notebooks/03_binomial_replication.ipynb`. The proposed next step is still a shared payoff-driven pricing engine, followed by input validation and boundary cases. Fixed-maturity trees, convergence and American exercise remain unimplemented.
 
@@ -256,6 +258,25 @@ On 24 November all saved Project 4 code cells were executed sequentially in a fr
 **Stress test, 25 November 2026.** The synthetic input has 71,602 cash flows across 2,000 bonds, 256 unsorted curve quotes and 2,445 distinct dates requiring interpolation. Both lookup versions preserved the input rows and matched `np.interp` for zero rates and shocks and an independent discounted sum for every base price. The median cell runtime over three runs was 36.1 s for the original lookup and 34.4 s for the revised lookup. A later run of that version with both guards passed on the same inputs in 18.9 s, excluding CSV loading and the reference calculation. That was a single run. Its maximum absolute base-price difference was about EUR 6.8e-13. The stress test covered base valuation and matched shocks.
 
 **Completion verification, 27 November 2026.** Ran all saved code cells in fresh Python namespaces from the repository root and `notebooks/`. A standalone single-bond call succeeded with just the schedule and curve. Independent discounting verified all three base prices, shocked prices and signed position P&Ls. B01's shocked price matched the single-payment benchmark of EUR 97.336124. The book P&L was EUR -32.566186, with B03 the largest loss at EUR -26.622373. A full rerun with zero curve shocks gave exactly zero P&L for each bond and the book. The completion checks used the original case inputs.
+
+## Project 6: Trigger Note cash-flow reconciliation
+
+**Status, 6 December 2026.** Complete as guided synthetic interview practice. The [notebook](notebooks/06_trigger_note_cash_flow_reconciliation.ipynb) imports the [cash-flow function](src/options_lab/trigger_note.py) and displays separate premiums, principal and total payments for each [scenario](data/06_trigger_note_cash_flow_reconciliation/scenario_paths.csv). The [pytest checks](tests/test_trigger_note.py) cover exact premium-barrier equality and confirm that changing a supplied close after autocall leaves the schedule unchanged.
+
+### Step-by-step progress
+
+1. **Track coupon memory.** Sorted observations within each scenario and used a counter for unpaid premiums. When a payment qualified, used the counter to calculate the current and missed premiums together, then reset it. Used `break` to stop processing an autocall path after recording its redemption payment.
+2. **Build the cash-flow schedule.** Calculated premium and principal in local variables before constructing the output row, so their sum could populate `total_in_euros` immediately. Recorded zero-payment rows alongside continue, autocall and maturity events.
+3. **Align observations and expose the note terms.** Replaced a fixed row shift with column-wise division by each index's starting level. Moved the starting levels, nominal, premium rate, payment dates and three barriers into function arguments. Checked that doubling nominal scaled every euro amount without changing events or worst-of levels.
+4. **Take the worst-of across the basket.** Replaced pairwise index comparisons with one minimum per observation. A combined-run check caught a lookup against the full table that fed P1's levels into P2 and P3. Switched the lookup to the current scenario group and checked each path against a standalone run.
+5. **Use the dictionary to define the basket.** An extra-column test exposed that dropping only the two identifier columns let metadata enter the calculation. Used the starting-level keys to select columns for both normalisation and the minimum. Kept the original names on the normalised copy to resolve a `KeyError` caused by renaming the columns before selecting them by key.
+6. **Move the function and reconcile the results.** Moved the calculation to `src/options_lab/trigger_note.py` and loaded the notebook's `src` path before importing it. Rechecked row counts, dates, events and cash amounts, including shuffled input and a third index that changed the memory payment.
+7. **Write the automated checks.** Built a four-row synthetic path in the test file. For barrier equality, selected one premium cell after a row or one-element list had returned a Series. For early redemption, compared schedules before and after modifying a later close and used `.iloc[-1]` to check the final event.
+8. **Explain the results.** The assistant wrote the hand calculation for P1's catch-up premium. Zak identified P1 as the early redemption path and used P3 to explain why looking only at Index B can mislead. The assistant edited that explanation into the finished notebook and restored the original €1,000 nominal for the displayed case.
+
+**Verified outcome.** At the exercise's €1,000 nominal, P1 pays €140 in catch-up premium at observation two and autocalls at observation three for a final payment of €1,070. P2 and P3 mature with final payments of €1,000 and €630. The €2,000 trial doubled the euro amounts while leaving dates, events and worst-of levels unchanged.
+
+**Completion verification, 6 December 2026.** Re-ran the renamed notebook from the repository root and `notebooks/` in fresh Python processes. Verified all 11 cash flows and repeated the nominal-scaling check. All nine pytest tests passed, including the two new Trigger Note tests.
 
 ## Environment, verification and repository history
 
