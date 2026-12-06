@@ -6,7 +6,7 @@ Last updated: 6 December 2026.
 
 **Current position.** Project 6, Trigger Note cash-flow reconciliation, is complete as guided practice. The notebook reports all 11 cash-flow rows, illustrates coupon memory and explains how the worst-of index determines principal at maturity. Projects 4 and 5 are also complete as guided practice.
 
-**Next practice.** Revisit scalar selection with `.loc` and `.iloc`, and write a small pytest check for a boundary or termination rule from a fresh example.
+**Next practice.** Trace coupon memory on one short path and implement it unaided. Revisit scalar selection with `.loc` and `.iloc`, and write a small pytest check for a boundary or termination rule from a fresh example.
 
 **Project 3 continuity:** multi-period European call/put pricers and benchmark/parity assertions remain in `notebooks/03_binomial_replication.ipynb`. The proposed next step is still a shared payoff-driven pricing engine, followed by input validation and boundary cases. Fixed-maturity trees, convergence and American exercise remain unimplemented.
 
@@ -277,6 +277,16 @@ On 24 November all saved Project 4 code cells were executed sequentially in a fr
 **Verified outcome.** At the exercise's €1,000 nominal, P1 pays €140 in catch-up premium at observation two and autocalls at observation three for a final payment of €1,070. P2 and P3 mature with final payments of €1,000 and €630. The €2,000 trial doubled the euro amounts while leaving dates, events and worst-of levels unchanged.
 
 **Completion verification, 6 December 2026.** Re-ran the renamed notebook from the repository root and `notebooks/` in fresh Python processes. Verified all 11 cash flows and repeated the nominal-scaling check. All nine pytest tests passed, including the two new Trigger Note tests.
+
+### Zak's retrospective, 6 December 2026
+
+**Time and outcome.** The exercise was allocated 40 minutes. Zak reported more than three hours of active work and estimated roughly four hours including debugging. He considered the project a success and felt he had learnt a lot. Much of the extra time went into trying approaches he later set aside.
+
+- **Preparing the inputs came relatively quickly.** Zak built the normalised index table early on. His first version used hard-coded `.shift()` calls to line up values. Dividing each index column by its own starting level made that step simpler and kept each observation on its original row.
+- **Calculating what went into each row took much longer.** Zak settled early on using a dictionary for each output row, then struggled to produce the amounts and events it needed. He explored branches for individual scenarios, pairwise Boolean comparisons and masks. Computing one worst-of level with `np.min()` at each observation let the same payoff rules work across scenarios and basket sizes.
+- **Coupon memory was the hardest part.** The sticking point was when to increment the missed-premium counter, when to use it and when to reset it. Zak worked through that sequence with guidance. The remaining work felt more straightforward once the counter worked.
+
+**Training follow-up.** Give Zak a short path with missed premiums, a catch-up payment and another qualifying observation. Ask him to predict the payment and counter balance after each observation, then code the loop unaided and compare it with his trace. In the next timed case, record time spent on data preparation, payoff logic and debugging. If an approach stalls, use one observation or a short path to check the underlying rule before trying another pandas technique.
 
 ## Environment, verification and repository history
 
