@@ -1,12 +1,12 @@
 # Quant training progress
 
-Last updated: 6 December 2026.
+Last updated: 7 December 2026.
 
 ## Current focus and next step
 
-**Current position.** Project 6, Trigger Note cash-flow reconciliation, is complete as guided practice. The notebook reports all 11 cash-flow rows, illustrates coupon memory and explains how the worst-of index determines principal at maturity. Projects 4 and 5 are also complete as guided practice.
+**Current position.** Project 7, Participation Note barrier reconciliation, is complete as guided practice. The notebook reconciles European and American repayments for five scenarios. Projects 4–6 are also complete as guided practice.
 
-**Next practice.** Trace coupon memory on one short path and implement it unaided. Revisit scalar selection with `.loc` and `.iloc`, and write a small pytest check for a boundary or termination rule from a fresh example.
+**Next practice.** Write a small boundary test unaided for a fresh path-dependent payoff. Practise distinguishing a scalar from a Series, reducing a Boolean mask, and checking for a missing date with `isna()`. The short coupon-memory drill from Project 6 is also open.
 
 **Project 3 continuity:** multi-period European call/put pricers and benchmark/parity assertions remain in `notebooks/03_binomial_replication.ipynb`. The proposed next step is still a shared payoff-driven pricing engine, followed by input validation and boundary cases. Fixed-maturity trees, convergence and American exercise remain unimplemented.
 
@@ -287,6 +287,16 @@ On 24 November all saved Project 4 code cells were executed sequentially in a fr
 - **Coupon memory was the hardest part.** The sticking point was when to increment the missed-premium counter, when to use it and when to reset it. Zak worked through that sequence with guidance. The remaining work felt more straightforward once the counter worked.
 
 **Training follow-up.** Give Zak a short path with missed premiums, a catch-up payment and another qualifying observation. Ask him to predict the payment and counter balance after each observation, then code the loop unaided and compare it with his trace. In the next timed case, record time spent on data preparation, payoff logic and debugging. If an approach stalls, use one observation or a short path to check the underlying rule before trying another pandas technique.
+
+## Project 7 · Participation Note barrier reconciliation
+
+**Status, 7 December 2026.** Complete as guided synthetic interview practice. The [notebook](notebooks/07_participation_note_barrier_reconciliation.ipynb) applies the [payoff function](src/options_lab/participation_note.py) to five [scenario paths](data/07_participation_note_barrier_reconciliation/scenario_paths.csv) and reports the final close, first American breach date, both repayments and American minus European.
+
+- **40-minute checkpoint.** Zak had sorted and normalised the closes, grouped by scenario and drafted both repayment branches. The code stopped when an American barrier comparison passed a Boolean Series directly to `if`. Time to the first complete table was not recorded.
+- **Implementation.** Zak used a Boolean comparison before applying `any()`, included the final observation in the cutoff and used the minimum filtered date to find the first breach. He corrected the upside calculation to apply participation to the gain. After moving the function to the module, he resolved the notebook import path and moved the return outside the scenario loop.
+- **Checks and explanation.** Zak wrote the [pytest check](tests/test_participation_note.py) for a path that touches 70% and finishes at 85%. He used `isna()` to check the missing breach date and asserted that each repayment equals nominal. The assistant added the scenario A hand calculation and the desk explanation comparing A and B at the same final close and C and D at the protection threshold.
+
+**Completion verification, 7 December 2026.** Executed the saved notebook code from the repository root and `notebooks/` in fresh Python processes. All five rows matched independent benchmarks, including breach dates and differences. All ten pytest tests passed.
 
 ## Environment, verification and repository history
 
