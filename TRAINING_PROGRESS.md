@@ -8,7 +8,7 @@ Last updated: 7 December 2026.
 
 **Next session.** Review [`participation_note_payoff`](src/options_lab/participation_note.py) with Zak. Trace what the current scenario loop does, then apply the `groupby()` patterns from the Python drills to see whether grouped pandas operations and column-wise calculations can produce the same result without an explicit loop. Let Zak try the refactor first. Compare readability and check that all five case rows, including missing breach dates, match the current output and that the existing tests still pass.
 
-**Other open practice.** Write a small boundary test unaided for a fresh path-dependent payoff. Practise distinguishing a scalar from a Series, reducing a Boolean mask, and checking for a missing date with `isna()`. The short coupon-memory drill from Project 6 is also open.
+**Other open practice.** Write a small boundary test unaided for a fresh path-dependent payoff. Practise distinguishing a scalar from a Series, reducing a Boolean mask, and checking for a missing date with `isna()`.
 
 **Project 3 continuity:** multi-period European call/put pricers and benchmark/parity assertions remain in `notebooks/03_binomial_replication.ipynb`. The proposed next step is still a shared payoff-driven pricing engine, followed by input validation and boundary cases. Fixed-maturity trees, convergence and American exercise remain unimplemented.
 
@@ -28,6 +28,8 @@ Zak feels more confident reasoning through a case than recalling the Python synt
 ## Training direction
 
 Prepare for institutional Quant Analyst work and relevant Quant Developer skills, with Van Lanschot Kempen QED-type roles as a benchmark. Develop Python fluency alongside mathematical reasoning, pricing, risk and data skills. Use hints, manageable steps and the cycle: formulate -> predict -> implement -> test -> explain.
+
+Zak generally uses the separate drills project to recreate existing projects for practice. He prefers to use this lab for work that adds new material.
 
 The earlier weekly plan was provisional; no detailed revised schedule has been agreed. Do not use the old Excel preparation tracker.
 
@@ -288,7 +290,7 @@ On 24 November all saved Project 4 code cells were executed sequentially in a fr
 - **Calculating what went into each row took much longer.** Zak settled early on using a dictionary for each output row, then struggled to produce the amounts and events it needed. He explored branches for individual scenarios, pairwise Boolean comparisons and masks. Computing one worst-of level with `np.min()` at each observation let the same payoff rules work across scenarios and basket sizes.
 - **Coupon memory was the hardest part.** The sticking point was when to increment the missed-premium counter, when to use it and when to reset it. Zak worked through that sequence with guidance. The remaining work felt more straightforward once the counter worked.
 
-**Training follow-up.** Give Zak a short path with missed premiums, a catch-up payment and another qualifying observation. Ask him to predict the payment and counter balance after each observation, then code the loop unaided and compare it with his trace. In the next timed case, record time spent on data preparation, payoff logic and debugging. If an approach stalls, use one observation or a short path to check the underlying rule before trying another pandas technique.
+**Training follow-up, complete.** Zak completed the coupon-memory follow-up in the separate drills project. The 6 December drill handoff records a 25-minute first attempt, followed by corrections and verification of coupon catch-up, autocall and maturity repayments.
 
 ## Project 7 · Participation Note barrier reconciliation
 
