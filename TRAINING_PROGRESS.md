@@ -6,7 +6,9 @@ Last updated: 7 December 2026.
 
 **Current position.** Project 7, Participation Note barrier reconciliation, is complete as guided practice. The notebook reconciles European and American repayments for five scenarios. Projects 4–6 are also complete as guided practice.
 
-**Next practice.** Write a small boundary test unaided for a fresh path-dependent payoff. Practise distinguishing a scalar from a Series, reducing a Boolean mask, and checking for a missing date with `isna()`. The short coupon-memory drill from Project 6 is also open.
+**Next session.** Review [`participation_note_payoff`](src/options_lab/participation_note.py) with Zak. Trace what the current scenario loop does, then apply the `groupby()` patterns from the Python drills to see whether grouped pandas operations and column-wise calculations can produce the same result without an explicit loop. Let Zak try the refactor first. Compare readability and check that all five case rows, including missing breach dates, match the current output and that the existing tests still pass.
+
+**Other open practice.** Write a small boundary test unaided for a fresh path-dependent payoff. Practise distinguishing a scalar from a Series, reducing a Boolean mask, and checking for a missing date with `isna()`. The short coupon-memory drill from Project 6 is also open.
 
 **Project 3 continuity:** multi-period European call/put pricers and benchmark/parity assertions remain in `notebooks/03_binomial_replication.ipynb`. The proposed next step is still a shared payoff-driven pricing engine, followed by input validation and boundary cases. Fixed-maturity trees, convergence and American exercise remain unimplemented.
 
