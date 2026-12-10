@@ -1,12 +1,14 @@
 # Quant training progress
 
-Last updated: 7 December 2026.
+Last updated: 10 December 2026.
 
 ## Current focus and next step
 
-**Current position.** Project 7, Participation Note barrier reconciliation, is complete as guided practice. The notebook reconciles European and American repayments for five scenarios. Projects 4–6 are also complete as guided practice.
+**Current position.** Project 8, Index Guarantee Note repayment reconciliation, has a verified five-scenario table and notebook write-up. The dedicated Note A cap test is still open. Projects 4–7 are complete as guided practice.
 
-**Next session.** Review [`participation_note_payoff`](src/options_lab/participation_note.py) with Zak. Trace what the current scenario loop does, then apply the `groupby()` patterns from the Python drills to see whether grouped pandas operations and column-wise calculations can produce the same result without an explicit loop. Let Zak try the refactor first. Compare readability and check that all five case rows, including missing breach dates, match the current output and that the existing tests still pass.
+**Next session.** Finish Case 4 by having Zak write the `pytest` check for Note A at exactly 120% and above it. Derive the expected repayments by hand before writing the assertions.
+
+**Participation Note follow-up.** Review [`participation_note_payoff`](src/options_lab/participation_note.py) with Zak. Trace what the current scenario loop does, then apply the `groupby()` patterns from the Python drills to see whether grouped pandas operations and column-wise calculations can produce the same result without an explicit loop. Let Zak try the refactor first. Compare readability and check that all five case rows, including missing breach dates, match the current output and that the existing tests still pass.
 
 **Other open practice.** Write a small boundary test unaided for a fresh path-dependent payoff. Practise distinguishing a scalar from a Series, reducing a Boolean mask, and checking for a missing date with `isna()`.
 
@@ -301,6 +303,14 @@ On 24 November all saved Project 4 code cells were executed sequentially in a fr
 - **Checks and explanation.** Zak wrote the [pytest check](tests/test_participation_note.py) for a path that touches 70% and finishes at 85%. He used `isna()` to check the missing breach date and asserted that each repayment equals nominal. The assistant added the scenario A hand calculation and the desk explanation comparing A and B at the same final close and C and D at the protection threshold.
 
 **Completion verification, 7 December 2026.** Executed the saved notebook code from the repository root and `notebooks/` in fresh Python processes. All five rows matched independent benchmarks, including breach dates and differences. All ten pytest tests passed.
+
+## Project 8 · Index Guarantee Note repayment reconciliation
+
+**Status, 10 December 2026.** The [Case 4 notebook](notebooks/08_index_guarantee_note_repayment_reconciliation.ipynb) and [payoff function](src/options_lab/index_note.py) reconcile both notes across five [synthetic scenarios](data/08_index_guarantee_note_repayment_reconciliation/scenario_paths.csv). The notebook reports the last scheduled close, normalised Final Value, both repayments and A minus B.
+
+- **Implementation.** Zak converted the fixing-date list to pandas dates and used `.isin()` before averaging, excluding the off-schedule S2 close. He applied Note A's cap and corrected Note B to calculate participation on nominal, then put the payoff function in `src/options_lab/`.
+- **Write-up.** The S2 hand check gives a Final Value of 240 points, or 96% of the starting level. Note A repays €960 and Note B repays €900, a difference of €60. The product-control explanation compares the fixing averages for S2 and S3 and identifies the cap as the main driver in S5.
+- **Verification.** Ran the saved notebook code in fresh Python processes from the repository root and `notebooks/`. All five rows matched independent benchmarks, including Note A at and above the cap. The ten existing pytest tests passed. The dedicated cap test from the case brief is still to be written.
 
 ## Environment, verification and repository history
 
