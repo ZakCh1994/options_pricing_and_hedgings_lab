@@ -35,7 +35,7 @@ def participation_note_payoff(scenario_paths, nominal, protection_barrier, start
 
         breach_date = group.loc[(group["index_close"] < protection_barrier), "observation_date"]
 
-        dictionary = {"scenario_id": scenario,
+        dictionary = {"scenario": scenario,
                     "final_close": group["index_close"].iloc[-1] * 10**2,
                     "first_american_breach": breach_date.min(),
                     "final_repayment_eur": nominal_calc_eur,

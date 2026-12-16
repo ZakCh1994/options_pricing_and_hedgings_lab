@@ -4,16 +4,16 @@ import numpy as np
 import pandas as pd
 
 
-def trigger_note_cash_flow(scenario_paths, initial_index_value, nominal, premium, payment_dates, premium_barrier, autocall_barrier, protection_barrier):
+def trigger_note_cash_flow(scenario_paths, index_start_dictionary, nominal, premium, payment_dates, premium_barrier, autocall_barrier, protection_barrier):
 
     event = ["continue", "autocall", "maturity"]
-    indexes = list(initial_index_value.keys())
+    indexes = list(index_start_dictionary.keys())
     
     # Sorting and finding index percentage changes
     scenario_paths_sorted = scenario_paths.sort_values(["scenario", "observation_date"]).reset_index(drop=True)
     scenario_paths_copy = scenario_paths_sorted.copy()
     for index in scenario_paths_sorted[indexes]:
-        scenario_paths_copy[index] = scenario_paths_sorted[index] / initial_index_value[index]
+        scenario_paths_copy[index] = scenario_paths_sorted[index] / index_start_dictionary[index]
 
     scenario_paths_new = scenario_paths_copy
 
