@@ -1,16 +1,12 @@
 # Quant training progress
 
-Last updated 16 December 2026.
+Last updated 17 December 2026.
 
 ## Current focus and next step
 
-**Current position.** Project 9, [Three-note stress test](notebooks/09_three_note_stress_test.ipynb), is partway through Case 5. The dated cash flows work for all four scenarios. The calculation still lives in the notebook and the risk summary is open.
+**Current position.** Projects 6–9 are complete as guided practice. [Case 5](notebooks/09_three_note_stress_test.ipynb) brings the three note payoffs together in a discounted portfolio report. The [Note A cap test](tests/test_index_note.py) closes the outstanding Case 4 check as well. Zak confirmed that he gave the desk explanation verbally.
 
-**Next session.** Start with `dated_cashflows` in the last code cell. Ask Zak how the function would know which repayments to use if imported into a fresh notebook. Let him handle `index_note_type` and `participation_type`, currently notebook globals, and move the calculation into `src/options_lab/`. Recheck the dated table before he builds the scenario summary. Use hints and leave the first implementation to him.
-
-**Case 4 follow-up.** The dedicated Note A test at exactly 120% and above the cap is still open. Revisit it alongside the Case 5 check for G.
-
-**Participation Note follow-up.** Review [`participation_note_payoff`](src/options_lab/participation_note.py) with Zak. Trace what the current scenario loop does, then apply the `groupby()` patterns from the Python drills to see whether grouped pandas operations and column-wise calculations can produce the same result without an explicit loop. Let Zak try the refactor first. Compare readability and check that all five case rows, including missing breach dates, match the current output and that the existing tests still pass.
+**Suggested next session.** No new case has been selected. For the existing pandas follow-up, review [`participation_note_payoff`](src/options_lab/participation_note.py) with Zak. Start by asking which values need one result per scenario. Let him try replacing the loop with grouped operations and column-wise calculations. Compare readability and check all five case rows, including missing breach dates, against the existing output. Recheck the Case 5 totals and run pytest.
 
 **Other open practice.** Write a small boundary test unaided for a fresh path-dependent payoff. Practise distinguishing a scalar from a Series, reducing a Boolean mask, and checking for a missing date with `isna()`.
 
@@ -308,21 +304,42 @@ On 24 November all saved Project 4 code cells were executed sequentially in a fr
 
 ## Project 8 · Index Guarantee Note repayment reconciliation
 
-**Status, 10 December 2026.** The [Case 4 notebook](notebooks/08_index_guarantee_note_repayment_reconciliation.ipynb) and [payoff function](src/options_lab/index_note.py) reconcile both notes across five [synthetic scenarios](data/08_index_guarantee_note_repayment_reconciliation/scenario_paths.csv). The notebook reports the last scheduled close, normalised Final Value, both repayments and A minus B.
+**Complete, 17 December 2026.** The [Case 4 notebook](notebooks/08_index_guarantee_note_repayment_reconciliation.ipynb) and [payoff function](src/options_lab/index_note.py) reconcile both notes across five [synthetic scenarios](data/08_index_guarantee_note_repayment_reconciliation/scenario_paths.csv). The notebook reports the last scheduled close, normalised Final Value, both repayments and A minus B.
 
 - **Implementation.** Zak converted the fixing-date list to pandas dates and used `.isin()` before averaging, excluding the off-schedule S2 close. He applied Note A's cap and corrected Note B to calculate participation on nominal, then put the payoff function in `src/options_lab/`.
 - **Write-up.** The S2 hand check gives a Final Value of 240 points, or 96% of the starting level. Note A repays €960 and Note B repays €900, a difference of €60. The product-control explanation compares the fixing averages for S2 and S3 and identifies the cap as the main driver in S5.
-- **Verification.** Ran the saved notebook code in fresh Python processes from the repository root and `notebooks/`. All five rows matched independent benchmarks, including Note A at and above the cap. The ten existing pytest tests passed. The dedicated cap test from the case brief is still to be written.
+- **10 December verification.** Ran the saved notebook code in fresh Python processes from the repository root and `notebooks/`. All five rows matched independent benchmarks, including Note A at and above the cap. The ten existing pytest tests passed.
+- **17 December boundary test.** Zak wrote the [Note A test](tests/test_index_note.py) using Z from Case 5. Changing only the 2028 close from 160 to 175 moves the normalised average from 120% to 125%. Both paths pay €1,300 per note. The test checks each amount independently and then compares the two results.
 
 ## Project 9 · Three-note stress test
 
-**In progress, 16 December 2026.** The [Case 5 notebook](notebooks/09_three_note_stress_test.ipynb) combines the Trigger Note, American Participation Note and capped Index Guarantee Note A from Projects 6–8. The [input folder](data/09_three_note_stress_test/) contains the unordered scenario paths, signed positions and payment schedule with discount factors.
+**Complete, 17 December 2026.** The [Case 5 notebook](notebooks/09_three_note_stress_test.ipynb) combines the Trigger Note (T), American Participation Note (P) and capped Index Guarantee Note A (G) from Projects 6–8. The [inputs](data/09_three_note_stress_test/) contain unordered paths, signed positions and a payment schedule. Each result is conditional on one path, with payments discounted to 15 December 2026.
+
+### 16 December · Dated cash flows
 
 - **Zak’s implementation.** He checked scheduled dates and used grouped counts to detect duplicate fixings. He combined the three payoff tables by scenario and payment date, retained maturity payments after an early Trigger Note redemption, applied signed quantities and discounted each cash flow on its payment date.
 - **Guided work.** We covered multi-column merges, missing values on dates with no payment, and passing dictionaries into a function before unpacking them with `**`. The assistant aligned the dictionary keys, corrected the premium input, fixed the Trigger Note call by naming `nominal` and supplying `payment_dates`, and consolidated the inputs. The Participation Note now returns `scenario` and the Trigger Note accepts `index_start_dictionary`.
 - **Verification.** All 16 non-zero payments across nine scenario–payment date rows matched independent checks of repayments, signs, quantities, discount factors and discounted amounts. Removing a fixing and duplicating a fixing each triggered the expected assertion. The saved code in notebooks 06–09 ran successfully. All ten existing tests passed with `PYTHONPATH=src`.
-- **Remaining work.** Finish the reusable function, then build one row per scenario with discounted position values, total book value and scenario minus BASE. Identify the largest fall and attribute it by position. Reconcile T for X by hand, write the G test for Z with the 2028 close at 160 and 175, and practise the one-minute desk explanation. Derive the expected amounts independently.
-- **Timing.** No 50-minute checkpoint was reported. The first complete risk summary is still pending.
+
+### 17 December · Portfolio report and checks
+
+1. **Reusable calculation.** [`dated_cashflows`](src/options_lab/dated_cashflows.py) takes the two product choices as explicit keyword arguments. It checks scheduled fixings, sums signed quantities by note and joins on scenario and payment date. A missing payment for one note leaves the other positions intact. This matters when T autocalls in Z and P and G still pay in 2029.
+2. **Risk summary.** The notebook groups signed and discounted flows by scenario using `sum(min_count=1)`. It subtracts the discounted BASE total, uses `idxmin()` to identify the worst path and checks with `np.isclose` that its three position changes sum to the book change.
+3. **Independent checks.** The X hand calculation reconciles T's €1,400 catch-up payment in 2028 and €10,700 maturity payment in 2029. Discounting gives €1,316 + €9,630 = €10,946. The [G cap test](tests/test_index_note.py) checks the per-note amount before applying the short quantity or discount factor.
+4. **Desk explanation.** Zak reported answering the desk questions aloud. The notebook now includes a written recap based on the verified figures. No duration, 50-minute checkpoint or time to first complete summary was recorded.
+
+| Path | Discounted book | Change from BASE | Explanation |
+| --- | ---: | ---: | --- |
+| BASE | €19,499 | €0 | Both BASE and X average 92, end at 95 and pay €21,580 net before discounting. |
+| X | €19,478 | −€21 | Coupon memory defers €700 by one year. The discount factor falls from 0.97 to 0.94. |
+| Y | €18,911 | −€588 | The close of 65 breaches P's barrier. P loses €675 and T loses €21, partly offset by €108 on short G. |
+| Z | €16,859 | −€2,640 | Short G contributes −€2,052, T's first-date autocall contributes −€588 and P contributes €0. |
+
+**Learning feedback.** Zak asked when to use a plain assertion, `pytest.approx` or a pandas comparison. Selecting one repayment with `.iloc[0]` isolates the quantity under test while allowing the fixing averages to differ. He recognised that a mistakenly lowered cap could still produce two equal repayments. His first independent expectation of €1,375 for the second path used the full 25% gain. After reviewing the failure, he applied the cap and corrected the expected amount to €1,300. The useful habit to carry forward is to predict the level and the behaviour separately.
+
+**Session close.** The assistant added the dated payment display and written recap to the notebook. The portfolio calculations and Zak's assertions are unchanged.
+
+**Completion verification, 17 December 2026.** Ran the saved code in notebooks 05–09 from the repository root on Python 3.14.0. Checked all four book totals, discounted position values and changes from BASE, the 16 payments over nine scenario-date rows and both discounted T payments in X. Missing and duplicate fixings each triggered the expected assertion. All 11 pytest tests passed with `-o pythonpath=src`.
 
 ## Environment, verification and repository history
 

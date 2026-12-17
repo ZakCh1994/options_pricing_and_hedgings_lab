@@ -2,8 +2,15 @@ import numpy as np
 import pandas as pd
 
 
-def index_note_payoff_comparison(scenario_paths, nominal, index_start, protection_barrier_A, protection_barrier_B, payout_gain_A, payout_gain_B, observation_dates):
-
+def index_note_payoff_comparison(scenario_paths,
+                                 nominal,
+                                 index_start,
+                                 protection_barrier_A,
+                                 protection_barrier_B,
+                                 payout_gain_A,
+                                 payout_gain_B,
+                                 observation_dates
+):
     scenario_sorted = scenario_paths.sort_values(["scenario", "observation_date"])
 
     protection_value = nominal * 0.9

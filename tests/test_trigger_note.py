@@ -26,7 +26,8 @@ def test_premium_paid_at_barrier():
                                         PAYMENT_DATES,
                                         PREMIUM_BARRIER,
                                         AUTOCALL_BARRIER,
-                                        PROTECTION_BARRIER))
+                                        PROTECTION_BARRIER
+))
 
     assert result.loc[0, "premium_in_euros"] == NOMINAL * PREMIUM_RATE
 
@@ -38,14 +39,15 @@ def test_close_after_autocall_does_not_change_cash_flows():
                                         PAYMENT_DATES,
                                         PREMIUM_BARRIER,
                                         AUTOCALL_BARRIER,
-                                        PROTECTION_BARRIER))
+                                        PROTECTION_BARRIER
+))
 
     SCENARIO_PATHS_copy = pd.DataFrame({
     "scenario": ["T1", "T1", "T1", "T1"],
     "observation_date": ["2027-06-15", "2028-06-15", "2029-06-15", "2030-06-17"],
     "index_a_close": [160, 216, 190, 999],
     "index_b_close": [1050, 1100, 1040, 900],
-    })
+})
 
     result_2 =    (trigger_note_cash_flow(SCENARIO_PATHS_copy,
                                         INITIAL_INDEX_VALUE,
@@ -53,7 +55,8 @@ def test_close_after_autocall_does_not_change_cash_flows():
                                         PAYMENT_DATES,
                                         PREMIUM_BARRIER,
                                         AUTOCALL_BARRIER,
-                                        PROTECTION_BARRIER))
+                                        PROTECTION_BARRIER
+))
 
     pd.testing.assert_frame_equal(result_1, result_2)
     assert result_1["event"].iloc[-1] == "autocall"

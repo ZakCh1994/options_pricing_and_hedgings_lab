@@ -13,6 +13,8 @@ A learning portfolio of derivative pricing, simulation and risk analysis in Pyth
 | 5 | [Bond book under a yield curve twist](notebooks/05_bond_book_yield_curve_twist.ipynb) | Zero-curve interpolation, discounted cash-flow pricing and signed scenario P&L |
 | 6 | [Trigger Note cash-flow reconciliation](notebooks/06_trigger_note_cash_flow_reconciliation.ipynb) | Worst-of index levels, coupon memory, autocall and principal protection |
 | 7 | [Participation Note barrier reconciliation](notebooks/07_participation_note_barrier_reconciliation.ipynb) | European and American barriers, observation cutoffs and upside participation |
+| 8 | [Index Guarantee Note repayment reconciliation](notebooks/08_index_guarantee_note_repayment_reconciliation.ipynb) | Scheduled fixing averages, principal protection and capped participation |
+| 9 | [Three-note stress test](notebooks/09_three_note_stress_test.ipynb) | Dated cash flows, discounting and position contributions to portfolio stress |
 
 Project 4 uses synthetic positions and market data to estimate scenario P&L with fixed deltas and identify positions with missing market coverage. [Positions data](data/04_option_portfolio_spot_shock/positions.csv) · [Market data](data/04_option_portfolio_spot_shock/market.csv)
 
@@ -22,11 +24,30 @@ Project 6 reconciles separate premium and principal payments across three synthe
 
 Project 7 reconciles European and American maturity repayments across five synthetic paths. The notebook includes a hand calculation and explains how an earlier breach and a close near the barrier affect repayment. A pytest check covers exact barrier equality. [Scenario data](data/07_participation_note_barrier_reconciliation/scenario_paths.csv) · [Calculation](src/options_lab/participation_note.py) · [Test](tests/test_participation_note.py)
 
+Project 8 compares two Index Guarantee Notes across five paths. Only scheduled closes enter the average. In S2, excluding an extra close gives a Final Value of 96% and repayments of €960 for A and €900 for B. A separate test checks that Note A repays €1,300 per €1,000 nominal at both 120% and 125%. [Scenario data](data/08_index_guarantee_note_repayment_reconciliation/scenario_paths.csv) · [Calculation](src/options_lab/index_note.py) · [Cap test](tests/test_index_note.py)
+
+### Project 9 · Three notes, one closing level
+
+The book holds 10 Trigger Notes (T), 15 American Participation Notes (P) and a short position in six Index Guarantee Notes A (G). All four paths end at 95. The table shows signed cash flows discounted to 15 December 2026 in euros. Each row assumes one specified path. No scenario probabilities or market prices enter the calculation.
+
+| Scenario | T | P | G | Book | Change from BASE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| BASE | 10,967 | 13,500 | −4,968 | 19,499 | 0 |
+| X | 10,946 | 13,500 | −4,968 | 19,478 | −21 |
+| Y | 10,946 | 12,825 | −4,860 | 18,911 | −588 |
+| Z | 10,379 | 13,500 | −7,020 | 16,859 | −2,640 |
+
+BASE and X have the same average close and the same €21,580 undiscounted total. Coupon memory delays €700 by one year in X, reducing its discounted value by €21. **Z produces the largest fall of €2,640.** The higher repayment on short G costs €2,052, early redemption of T costs €588 and P is unchanged.
+
+[Paths, positions and payment schedule](data/09_three_note_stress_test/) · [Dated cash flows](src/options_lab/dated_cashflows.py) · [Independent cap check](tests/test_index_note.py)
+
+## Repository guide
+
 Reusable calculations live in `src/options_lab/`. For bond pricing, import `bond_prices` from `options_lab.bonds`. Automated checks live in `tests/`, and the training handoff records project status and open learning tasks. [Bond pricing module](src/options_lab/bonds.py) · [Training handoff](TRAINING_PROGRESS.md)
 
 ## Set up and run
 
-Python 3.13 is the currently verified interpreter. Create a local virtual environment rather than transferring one between computers:
+The automated tests have run on Python 3.13 and 3.14. Create a local virtual environment on each computer.
 
 ```powershell
 python -m venv .venv
@@ -35,11 +56,10 @@ python -m venv .venv
 
 Open a notebook in VS Code with the Python and Jupyter extensions, select this repository's `.venv` as its kernel, and run all cells from a fresh kernel. Notebook paths support starting in the repository root or `notebooks/` directory. The case-study datasets are included in `data/`.
 
-Run the automated tests from the repository root:
+Run the automated tests from the repository root. The `pythonpath` option lets pytest import the local package under `src/`.
 
 ```powershell
-$env:PYTHONPATH = "src"
-.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m pytest -q -o pythonpath=src
 ```
 
 ## Further learning

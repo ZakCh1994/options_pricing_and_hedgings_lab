@@ -4,7 +4,13 @@ import numpy as np
 import pandas as pd
 
 
-def participation_note_payoff(scenario_paths, nominal, protection_barrier, starting_nominal, payout_gain, final_observation):
+def participation_note_payoff(scenario_paths,
+                              nominal,
+                              protection_barrier,
+                              starting_nominal,
+                              payout_gain,
+                              final_observation
+):
 
     # Sorting and editing the dataframe input
     scenario_paths_sorted = scenario_paths.sort_values(["scenario", "observation_date"]).reset_index(drop=True)

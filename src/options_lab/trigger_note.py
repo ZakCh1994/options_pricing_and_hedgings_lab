@@ -4,11 +4,18 @@ import numpy as np
 import pandas as pd
 
 
-def trigger_note_cash_flow(scenario_paths, index_start_dictionary, nominal, premium, payment_dates, premium_barrier, autocall_barrier, protection_barrier):
+def trigger_note_cash_flow(scenario_paths,
+                           index_start_dictionary,
+                           nominal, premium,
+                           payment_dates,
+                           premium_barrier,
+                           autocall_barrier,
+                           protection_barrier
+):
 
     event = ["continue", "autocall", "maturity"]
     indexes = list(index_start_dictionary.keys())
-    
+
     # Sorting and finding index percentage changes
     scenario_paths_sorted = scenario_paths.sort_values(["scenario", "observation_date"]).reset_index(drop=True)
     scenario_paths_copy = scenario_paths_sorted.copy()
@@ -36,18 +43,18 @@ def trigger_note_cash_flow(scenario_paths, index_start_dictionary, nominal, prem
 
                 worst_of_level = np.min(group[indexes].reset_index(drop=True).loc[i])
 
-                if worst_of_level >= premium_barrier: 
+                if worst_of_level >= premium_barrier:
                     premium_calc = nominal * premium * (1 + missed_premiums["count"])
-                else: 
+                else:
                     premium_calc = 0
 
                 if worst_of_level < premium_barrier:
                     missed_premiums["count"] = missed_premiums.get("count", 0) + 1
 
-                if (group["observation_date"].iloc[i] in redemption_dates 
+                if (group["observation_date"].iloc[i] in redemption_dates
                     and worst_of_level >= autocall_barrier):
                     principal_calc = nominal
-                elif (group["observation_date"].iloc[i] == maturity_date 
+                elif (group["observation_date"].iloc[i] == maturity_date
                     and worst_of_level >= protection_barrier):
                     principal_calc = nominal
                 elif (group["observation_date"].iloc[i] == maturity_date
@@ -55,23 +62,23 @@ def trigger_note_cash_flow(scenario_paths, index_start_dictionary, nominal, prem
                     principal_calc = nominal * worst_of_level
                 else:
                     principal_calc = 0
-                
-                dictionary = {  "scenario": scenario, 
-                                "observation_date": group["observation_date"].iloc[i], 
+
+                dictionary = {  "scenario": scenario,
+                                "observation_date": group["observation_date"].iloc[i],
                                 "payment_date": payment_dates[i],
                                 "worst_of_level": worst_of_level,
                                 "premium_in_euros": premium_calc,
                                 "principal_in_euros": principal_calc,
                                 "total_in_euros": principal_calc + premium_calc,
                                 "event": (
-                                            event[1] 
-                                            if (worst_of_level >= autocall_barrier 
+                                            event[1]
+                                            if (worst_of_level >= autocall_barrier
                                             and group["observation_date"].iloc[i] != maturity_date)
-                                            else  
-                                            event[0]  
+                                            else
+                                            event[0]
                                             if (worst_of_level < autocall_barrier
                                             and group["observation_date"].iloc[i] != maturity_date)
-                                            else 
+                                            else
                                             event[2]
                                             )
                             }

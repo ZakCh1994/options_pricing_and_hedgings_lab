@@ -4,7 +4,11 @@ import numpy as np
 import pandas as pd
 
 
-def bond_prices_calculator(coupons, zero_rates, payment_years_sorted, shock_basis=0):
+def bond_prices_calculator(coupons,
+                           zero_rates,
+                           payment_years_sorted,
+                           shock_basis=0
+):
     """Price one bond from aligned Series of cash flows, percentage rates and years.
 
     The optional shock is in basis points and can be a scalar or a Series with
