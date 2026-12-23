@@ -1,8 +1,10 @@
 # Quant training progress
 
-Last updated 17 December 2026.
+Last updated 21 December 2026.
 
 ## Current focus and next step
+
+**Separate structured-products investigation.** For Zak's research on equity-linked autocallables, resume from the [research log](research/structured_products/RESEARCH_LOG.md) and [conversation](research/structured_products/TRANSCRIPT.md). Discuss the economics of the conditional coupon directly. Skip Exercise 1.1. The LaTeX and PDF report is on hold. The training sequence below is unchanged.
 
 **Current position.** Projects 6–9 are complete as guided practice. [Case 5](notebooks/09_three_note_stress_test.ipynb) brings the three note payoffs together in a discounted portfolio report. The [Note A cap test](tests/test_index_note.py) closes the outstanding Case 4 check as well. Zak confirmed that he gave the desk explanation verbally.
 

@@ -1,0 +1,389 @@
+% !TeX program = xelatex
+% Self-contained lecture notes. Compile twice, or until references are stable.
+% Drawings and bibliography are included here so that main.tex travels alone.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[width=154mm,height=233mm,centering,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,tikz}
+\usepackage{hyperref}
+
+\definecolor{refblue}{RGB}{26,52,104}
+\definecolor{curveA}{RGB}{32,68,124}
+\definecolor{curveB}{RGB}{145,52,32}
+\hypersetup{
+  pdftitle={What pays for the coupon? Notes on equity-linked autocallables},
+  pdfsubject={Conditional income, investment outcomes and the evidence still needed},
+  colorlinks=true,linkcolor=black,citecolor=refblue,urlcolor=refblue,
+  bookmarksnumbered=true,bookmarksopen=true,bookmarksopenlevel=1,
+  linktoc=all
+}
+\numberwithin{equation}{section}
+\setcounter{tocdepth}{2}
+\setlength{\parindent}{1.5em}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\baselinestretch}{1.075}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{5pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+
+% Plain folios and in-text captions, as in a set of lecture notes.
+\makeatletter
+\def\ps@notes{\let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\hfil\normalfont\small --\enspace\thepage\enspace--\hfil}%
+  \let\@evenfoot\@oddfoot}
+\newenvironment{displayblock}[1]{%
+  \par\addvspace{.9\baselineskip}\noindent\begin{minipage}{\linewidth}%
+  \def\@captype{#1}\centering\small}{%
+  \end{minipage}\par\addvspace{.9\baselineskip}\@afterindentfalse\@afterheading}
+\long\def\@makecaption#1#2{\vspace{6pt}%
+  \begingroup\small\setbox\@tempboxa\hbox{\textbf{#1.}\enspace #2}%
+  \ifdim\wd\@tempboxa>\linewidth
+    \parbox{\linewidth}{\textbf{#1.}\enspace #2}\par
+  \else
+    \hbox to\linewidth{\hfil\box\@tempboxa\hfil}%
+  \fi\endgroup}
+\makeatother
+\pagestyle{notes}
+\newcommand{\eur}{\texteuro}
+\newtheorem{exercise}{Exercise}[section]
+\newcommand{\remark}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
+
+\begin{document}
+
+\begin{center}
+  \vspace*{1.15em}
+  {\LARGE What pays for the coupon?\par}
+  \vspace{.85em}
+  {\large Notes on equity-linked autocallables\par}
+  \vspace{.9em}
+  19 December 2026
+\end{center}
+\medskip
+\begin{abstract}
+A Dutch note advertised at 15\% was issued with a conditional annual coupon of 17\%. All three shares rose above their starting levels at the first observation. The investor received \eur85 per \eur1,000 of principal and the note continued~\cite{triple}. The calendar explains why. The harder question is whether the investor was paid enough for the risk.
+
+When have equity-linked autocallable notes delivered better risk-adjusted outcomes than direct investment in the same underlying assets, after costs? Which features of the contract and the market made the difference?
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\section{The investment question}\label{sec:question}
+
+\subsection{Begin with the exchange of cash flows}
+At issue the investor lends money to the bank. In exchange, the bank promises payments whose amount and timing depend on the shares. The investor does not own those shares~\cite{sec}. The key question is how much of the coupon compensates the investor for losses in states where cash is especially valuable.
+
+\begin{displayblock}{table}
+\begin{tabularx}{\linewidth}{@{}p{.222\linewidth}X@{}}
+\toprule
+\textbf{Question} & \textbf{Evidence that could answer it}\\
+\midrule
+What is promised? & The contract identifies every observation date, payment and condition for returning principal.\\
+What is it worth? & Market prices of comparable risks, an explicit model, issuer credit and funding assumptions inform today's value.\\
+Was it worthwhile? & Compare what the same initial cash could have earned in shares, including dividends, costs and severe losses.\\
+\bottomrule
+\end{tabularx}
+\caption{Three questions about an investment in a structured note.}
+\label{tab:questions}
+\end{displayblock}
+
+\subsection{First calculation to try}
+\begin{exercise}\label{ex:barrier}
+Consider a simplified single-share note with \eur1,000 nominal. Ignore coupons, interest, default and early redemption. If the share closes at or above 70\% of its initial price at maturity, the issuer returns the full \eur1,000. Below 70\%, it returns \eur1,000 times the final price divided by the initial price.
+
+How much more principal does the issuer owe at 70\% than at 69\%? Draw the two cash flows before adding the other features of the Dutch note.
+\end{exercise}
+
+The calculation isolates a risk that an investor could be paid to take. We will then restore the coupon conditions, the three shares and early redemption, and ask which market paths favour each investment.
+
+\section{Why the note continued}\label{sec:triple}
+
+The \emph{Triple Dutch Cash Flow 15\%} note (ISIN NLVLK0009065) was issued by Van Lanschot Kempen N.V.\ and distributed by Wilgenhaege~\cite{triple,brochure}.\footnote{Amounts per \eur1,000 describe nominal exposure, irrespective of minimum subscription.}
+
+\subsection{First check the calendar}
+For each share divide its closing price \(S_i(t)\) at observation \(t\) by its own initial fixing \(S_i(0)\). Let \(W_t\) be the smallest of these three ratios,
+\begin{equation}\label{eq:worst}
+  W_t = \min_{i=1,2,3} \frac{S_i(t)}{S_i(0)} .
+\end{equation}
+A coupon depends on \(W_t\). Early redemption also requires the date to be eligible. As Table~\ref{tab:calendar} shows, the first date fails that second requirement regardless of how far the shares have risen.
+
+\begingroup\renewcommand{\arraystretch}{1.32}
+\begin{displayblock}{table}
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+\textbf{Test} & \textbf{Observation date} & \textbf{Coupon} & \textbf{Principal event}\\
+\midrule
+\textbf{1} & \textbf{13 August 2026} & \(W_t\geq70\%\) & \textbf{Call unavailable}\\
+2 & 15 February 2027 & \(W_t\geq70\%\) & Call if \(W_t\geq100\%\)\\
+3 & 13 August 2027 & \(W_t\geq70\%\) & Call if \(W_t\geq100\%\)\\
+4 & 14 February 2028 & \(W_t\geq70\%\) & Call if \(W_t\geq100\%\)\\
+5 & 14 August 2028 & \(W_t\geq70\%\) & Call if \(W_t\geq100\%\)\\
+6 & 13 February 2029 & \(W_t\geq70\%\) & Final settlement test\\
+\bottomrule
+\end{tabularx}
+\caption{Observation dates for Triple Dutch Cash Flow~\cite{triple,brochure}. Settlement takes place separately.}
+\label{tab:calendar}
+\end{displayblock}
+
+\subsection{Then check the fixings}
+Substituting the prices in Table~\ref{tab:fixing} into~\eqref{eq:worst} gives
+\begin{equation}\label{eq:first}
+  W_1=\min\left\{\frac{78.26}{67.98},\frac{1{,}059.20}{897.20},
+                     \frac{159.20}{124.60}\right\}\simeq 1.1512 .
+\end{equation}
+NN Group set the minimum. The distributor reports an 8.5\% payment~\cite{triple}. Its initial material quoted 7.5\% per half-year~\cite{brochure}. The annual rate moved from an indicative 15\% to a conditional 17\% at issuance~\cite{coupon}. The detailed schedule also describes recovery of missed coupons on a later qualifying observation~\cite{triple}.
+
+\begin{displayblock}{table}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+\textbf{Underlying} & \textbf{13 Feb 2026} & \textbf{13 Aug 2026} & \textbf{Relative level}\\
+\midrule
+NN Group & \eur67.98 & \eur78.26 & \textbf{115.12\%}\\
+Adyen & \eur897.20 & \eur1,059.20 & 118.06\%\\
+Euronext & \eur124.60 & \eur159.20 & 127.77\%\\
+\bottomrule
+\end{tabularx}
+\caption{Initial fixings and closing prices on the first observation date~\cite{triple}.}
+\label{tab:fixing}
+\end{displayblock}
+\endgroup
+
+\remark{What remains open}If each share stayed at 90\% at every observation, the detailed coupon rule and a sentence in the maturity summary appear to give different answers~\cite{triple}. We still need the issuer's definitive Final Terms to resolve that path. The first reported payment stands independently.
+
+\section{A positive return can still trail shares}\label{sec:shares}
+
+Three notes issued in 2023 returned principal plus a coupon at the first opportunity in 2024~\cite{asmi,nn,besi}. Only one beat a direct investment in the corresponding share on this simplified gross comparison.
+
+\newpage
+\subsection{What would the share have needed to earn?}
+Suppose a note issued at par returns principal plus a single coupon \(c\) at its first call. Compare it with the same initial sum invested at share price \(S_0\). A share pays cash dividends \(D\) and ends at \(S_1\). With no reinvestment, the gross holding-period returns tie at a share price \(S^*\) given by
+\begin{equation}\label{eq:tie}
+  \frac{S^*+D}{S_0}-1=c
+  \qquad\Longrightarrow\qquad S^*=S_0(1+c)-D .
+\end{equation}
+This comparison holds only on paths that trigger that call. The tie price is distinct from the contractual level that causes redemption. Table~\ref{tab:examples} gives the three tie prices calculated from~\eqref{eq:tie}.
+
+\begin{displayblock}{table}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}
+\toprule
+\textbf{Issue} & \textbf{Start} & \textbf{Close} & \textbf{Dividend} & \textbf{Tie price} & \textbf{Share} & \textbf{Note}\\
+\midrule
+ASMI 13.8\% & 491.60 & 540.20 & 2.75 & 574.14 & 10.45\% & \textbf{17.35\%}\\
+NN 14.2\% & 31.23 & 45.90 & 3.36 & 33.54 & \textbf{57.73\%} & 18.15\%\\
+Besi 15\% & 94.38 & 149.00 & 2.15 & 110.56 & \textbf{60.15\%} & 19.42\%\\
+\bottomrule
+\end{tabularx}
+\caption{Gross returns at the first call. Fixings are from the individual product records~\cite{asmi,nn,besi} and dividends from the corresponding companies~\cite{asmdiv,nndiv,besidiv}. Prices and dividends in euros per share. NN paid \eur2.08 plus \eur1.28. Note names retain their advertised rates. The last column uses the first-call payment on the product record.}
+\label{tab:examples}
+\end{displayblock}
+
+The calculation uses fixing dates and ignores fees, tax, settlement lags and interest on cash. The distributor's results archive~\cite{archive} uses a different cost convention.
+
+\subsection{Note return less share return}
+As Figure~\ref{fig:excess} illustrates, ASMI rose enough to trigger repayment but remained below its tie price. For NN and Besi, the rally far exceeded the fixed payment. All three are early successes by construction. None shows what happens to an investor whose worst share collapses.
+
+\begin{displayblock}{figure}
+\begin{tikzpicture}[x=.222cm,y=1.075cm,font=\small]
+\foreach \x in {-40,-30,-20,-10,0,10}{
+ \draw[black!20] (\x,.46)--(\x,-2.46);
+ \node[below,text=black!70,font=\footnotesize] at (\x,-2.46) {\(\x\)};}
+\draw[black!70,line width=.7pt] (0,.46)--(0,-2.46);
+\foreach \n/\y/\a/\c in {ASMI/0/6.90/curveA,NN/-1/-39.58/curveB,Besi/-2/-40.73/curveB}{
+ \node[anchor=east,text=black] at (-46,\y) {\n};
+ \fill[\c] (0,\y-.30) rectangle (\a,\y+.30);}
+\node[anchor=west,text=curveA,font=\small] at (7.4,0){+6.90};
+\node[anchor=west,text=white,font=\small] at (-39.2,-1){$-39.58$};
+\node[anchor=west,text=white,font=\small] at (-40.3,-2){$-40.73$};
+\end{tikzpicture}
+\caption{Note return less share return in percentage points, using Table~\ref{tab:examples}. Negative values favour owning the share.}
+\label{fig:excess}
+\end{displayblock}
+
+\newpage
+\section{How two studies can both be right}\label{sec:studies}
+
+The chance of winning a comparison and the return on a rolling portfolio measure different things. A strategy can win infrequently and still have a higher average return if the wins are large enough.
+
+\subsection{Individual contracts in Sweden}
+Finansinspektionen~\cite{fi} replayed 51 issued worst-of autocalls over historical share prices. For each start it compared the note with an equally weighted investment in its shares, held until maturity or early redemption. The shares earned more in \textbf{67\% of cases} across 186,446 simulated outcomes.
+
+Two investments begun a day apart can share nearly their entire market history. Many contracts also experience the same crisis. The count gives the number of comparisons, while the independent evidence on severe losses is much thinner.
+
+\subsection{A rolling index strategy in the Netherlands}
+Van Steenis and van Wees of MSF Asset Management~\cite{vba} simulated repeated investment in notes linked to the worst of five equity indices from April 2006 to October 2023. They estimated historical coupons and used a multi-asset Heston model for valuation. Coupons and early repayments were reinvested. Table~\ref{tab:study} reports the following results using monthly observations.
+
+\begin{displayblock}{table}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+\textbf{Portfolio or index} & \textbf{Annual return} & \textbf{Volatility} & \textbf{Sharpe ratio}\\
+\midrule
+Autocallable strategy & 7.95\% & 21.38\% & 0.372\\
+Equal-weight indices & 4.99\% & 16.54\% & 0.302\\
+S\&P 500 alone & 7.39\% & 16.57\% & 0.446\\
+\bottomrule
+\end{tabularx}
+\caption{Monthly observations from Table~1 of Ref.~\cite{vba}. Returns and standard deviations are annualised. Sharpe ratios are as published. These are simulation results. The third row is one component of the benchmark.}
+\label{tab:study}
+\end{displayblock}
+
+\remark{A choice that changes the conclusion}The strategy's reported Sharpe ratio beats the equal-weight basket and trails the S\&P 500. Switching to the best index afterwards would introduce hindsight. Fix the alternative an investor could reasonably have chosen at issue.
+
+\subsection{A risk premium is a hypothesis}
+The authors~\cite{vba} compare a modelled knock-in probability of 15.8\% with 4.2\% observed in the replay. Check the probability measure first. A risk-neutral pricing probability \(\mathbb Q(A)\) weights states by their market prices. A historical frequency estimates a real-world probability \(\mathbb P(A)\) under additional assumptions. A gap alone cannot establish mispricing~\cite{bis}.
+
+\newpage
+\section{The same fall at different speeds}\label{sec:stress}
+
+In one Dutch fund's scenarios, a 40\% fall in all underlyings produces a one-year portfolio loss of 30.6\% if it happens immediately and a gain of 13.2\% if it takes a year~\cite{msfoct,msffacts}. What changes in between?
+
+\subsection{One-year change in net asset value}
+A share that starts at 100 and falls to 60 reaches a barrier at 60\% of its initial price. If it is already at 80 today, only a further 25\% fall reaches 60. Whether that matters now or only at a particular close depends on the contract. Stress tests investigate the consequences of crossing such levels. They do not assign a probability to the shock.
+
+\begin{displayblock}{figure}
+\begin{tikzpicture}[x=.925cm,y=.079cm,font=\small]
+\foreach \y in {-50,-40,-30,-20,-10,0,10,20}{
+ \draw[black!20,line width=.35pt] (0,\y)--(12,\y);
+ \node[anchor=east,text=black!70] at (-.10,\y){\(\y\%\)};}
+\draw[black!70,line width=.55pt](0,0)--(12,0);
+\foreach \x/\n in {0/Instant,3/3,6/6,9/9,12/12}{
+ \node[below,text=black!70] at (\x,-51.5){\n};}
+\draw[curveA,very thick] (0,-30.6)--(3,-28)--(6,-17.3)--(9,-1.4)--(12,13.2);
+\draw[curveB,very thick,dashed] (0,-48.5)--(3,-47.1)--(6,-38.6)--(9,-24)--(12,-5.2);
+\foreach \x/\y in {0/-30.6,3/-28,6/-17.3,9/-1.4,12/13.2}{\fill[curveA] (\x,\y) circle (2.35pt);}
+\foreach \x/\y in {0/-48.5,3/-47.1,6/-38.6,9/-24,12/-5.2}{\fill[curveB] (\x,\y) ++(-2pt,-2pt) rectangle ++(4pt,4pt);}
+\node[anchor=west,text=curveA,font=\small] at (12.18,13.2){40\% fall};
+\node[anchor=west,text=curveB,font=\small] at (12.18,-5.2){50\% fall};
+\node[anchor=south west,text=curveA,fill=white,inner sep=2pt] at (0,-28.3){$-30.6\%$};
+\node[anchor=south east,text=curveA,fill=white,inner sep=2pt] at (11.8,14.4){$+13.2\%$};
+\node[anchor=north] at (6,-58) {Months taken to reach the full decline};
+\end{tikzpicture}
+\caption{One-year change in net asset value for the Market Stability Fund, October 2026~\cite{msfoct}. Each line joins five published scenarios. The figure is a reconstruction of selected scenarios, conditional on that portfolio.}
+\label{fig:stress}
+\end{displayblock}
+
+\subsection{What can explain the 43.8 percentage point gap?}
+The October portfolio in Figure~\ref{fig:stress} had 0.6 years left on average and at most 0.9 years, ignoring early calls. In a slow decline, some notes can mature while their underlyings still clear their barriers. In an immediate decline the same notes could return much less principal. Coupons and the timing of reinvestment can change too.
+
+\remark{Assumptions that matter}All underlyings fall together, linearly over the indicated period. The fund assumes issuers pay as promised and released capital earns the previous twelve months' average coupon for the remaining horizon~\cite{msfoct}. We cannot apportion the gap among these effects from the table alone.
+
+\newpage
+\section{What would change our view?}\label{sec:decision}
+
+The practical test is whether independent analysis would change a purchase, a position size or a decision to hold. The Dutch examples identify real decisions. Demand for another commercial tool remains unverified.
+
+\subsection{What managers already do}
+\remark{Portfolio construction}Vuurenvaart~\cite{policy} describes quarterly controls. In its May 2023 report~\cite{amc} three notes referenced the S\&P 500. Their weights added to 59.94\% of the portfolio. That tells us where to look for common risk. Their combined sensitivity to the index depends on the other underlyings, the barriers and time left.
+
+\remark{Choice of instrument}Trustus~\cite{trust} permits a packaged note or separate fixed-income and derivative positions. Laaken~\cite{laaken} cites liquidity when explaining why it avoids structured products. Existing tools such as LexiFi~\cite{lexifi} and Quantilia~\cite{quantilia} already cover analysis or monitoring. None of these examples establishes a typical manager's budget.
+
+\remark{Price checks after purchase}Market Stability Fund compares sampled positions against independent Bloomberg valuations~\cite{prospectus,msfdocs}. A difference above 5\% triggers an issuer query. This control concerns existing holdings. A confirmed fund net asset value error above 1\% leads to a separate assessment of harm. Neither threshold tells us the typical pricing error or whether the issue price was fair.
+
+\subsection{A proposed route to a conclusion}
+Table~\ref{tab:plan} outlines the proposed comparison. The empirical verdict is open.
+
+\renewcommand{\arraystretch}{1.38}
+\begin{displayblock}{table}
+\begin{tabularx}{\linewidth}{@{}p{.222\linewidth}X@{}}
+\toprule
+\textbf{Step} & \textbf{Evidence needed to move on}\\
+\midrule
+\textbf{1 \enspace Economics} & Explain the cash flows in a rally, a flat market and a severe fall. Identify what the coupon compensates and what still needs pricing.\\
+2 \enspace One issue & Match euros invested and payment dates. Include dividends, corporate actions and investor costs on both sides.\\
+3 \enspace A cohort & Select issues by terms and date. Track unresolved positions. Compare wealth at redemption and at a common horizon with a fixed reinvestment rule.\\
+4 \enspace A verdict & Report gains and tail losses at comparable risk. Check sensitivity to costs, one crisis and overlapping exposures. State where the evidence runs out.\\
+\bottomrule
+\end{tabularx}
+\caption{From the economics of a single contract to a comparison across issues.}
+\label{tab:plan}
+\end{displayblock}
+
+\remark{When to follow a detour}If a question changes the comparison, investigate it now. Otherwise preserve it for later. The leading example is how far two correctly implemented models fitted to the same market can disagree.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begingroup
+\small
+\renewcommand{\baselinestretch}{1.02}\selectfont
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3.5pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{triple}
+Wilgenhaege Capital Markets, \href{https://wilgenhaegecapitalmarkets.nl/producten/triple-dutch-15/}{\emph{Triple Dutch Cash Flow 15\%}}, NLVLK0009065. Product terms and observation results.
+
+\bibitem{sec}
+U.S. Securities and Exchange Commission, \href{https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-76}{\emph{Investor Bulletin: Structured Notes}}, 12 January 2015.
+
+\bibitem{brochure}
+Wilgenhaege Capital Markets, \href{https://wilgenhaegecapitalmarkets.nl/wp-content/uploads/2026/01/Brochure_Emissie_Triple_Dutch_Cash_Flow_15_DIGITAAL.pdf\#page=25}{\emph{Triple Dutch Cash Flow 15\%}}, issue brochure, pp.~4 and~25.
+
+\bibitem{coupon}
+Wilgenhaege Capital Markets, \href{https://wilgenhaegecapitalmarkets.nl/hoe-werkt-eigenlijk-zon-triple-dutch-cash-flow/}{\emph{Hoe werkt eigenlijk zo'n Triple Dutch Cash Flow?}}
+
+\bibitem{asmi}
+Wilgenhaege Capital Markets, \href{https://wilgenhaegecapitalmarkets.nl/producten/asmi_138/}{\emph{ASMI 13.8\%}}, XS2699584723. Observation results.
+
+\bibitem{nn}
+Wilgenhaege Capital Markets, \href{https://wilgenhaegecapitalmarkets.nl/producten/nn-142/}{\emph{NN 14.2\%}}, XS2659657170. Observation results.
+
+\bibitem{besi}
+Wilgenhaege Capital Markets, \href{https://wilgenhaegecapitalmarkets.nl/producten/besi-15/}{\emph{Besi 15\%}}, XS2593382638. Observation results.
+
+\bibitem{asmdiv}
+ASM International N.V., \href{https://www.globenewswire.com/news-release/2024/05/13/2880824/0/en/ASM-International-N-V-announces-voting-results-of-the-Annual-General-Meeting.html}{\emph{Voting results of the Annual General Meeting}}, 13 May 2024.
+
+\bibitem{nndiv}
+NN Group, \href{https://www.nn-group.com/investors/share-information/dividend-policy-and-dividend-history}{\emph{Dividend policy and dividend history}}, 2023 final and 2024 interim dividends.
+
+\bibitem{besidiv}
+BE Semiconductor Industries N.V., \href{https://www.besi.com/investor-relations/press-releases/2024/details/be-semiconductor-industries-nv-announces-results-of-2024-annual-general-meeting-of-shareholders/}{\emph{Results of the 2024 Annual General Meeting of Shareholders}}, 2024.
+
+\bibitem{archive}
+Wilgenhaege Capital Markets, \href{https://wilgenhaegecapitalmarkets.nl/diensten/resultaten-beleggingsproducten/}{\emph{Resultaten beleggingsproducten}}, historical returns and cost conventions.
+
+\bibitem{fi}
+M.~Lien Oskarsson, \href{https://www.fi.se/contentassets/ac1331adbeac4339913482f579c4db12/fi-analys-46-stora-risker-och-lagre-avkastning-med-strukturerade-investeringsprodukter.pdf\#page=13}{\emph{Stora risker och l\"agre avkastning med strukturerade investeringsprodukter}}, Finansinspektionen, FI-analys \textbf{46} (2024), pp.~8 and~13--14.
+
+\bibitem{vba}
+T.~van Steenis and I.~van Wees, \href{https://cfasociety.nl/uploads/vbajournaal/2025/autumn/Onderzoek3_VBA\%20Journaal\%20Najaar\%202025\%20nr\%20162.pdf\#page=3}{\emph{Lange termijn analyse van autocallable structured products}}, VBA Journaal \textbf{162} (2025), 35--37, Table~1.
+
+\bibitem{bis}
+Bank for International Settlements, \href{https://www.bis.org/publications/volatility-concepts-and-risk-premium}{\emph{Volatility concepts and the risk premium}}.
+
+\bibitem{msfoct}
+Market Stability Fund, \href{https://cdn.prod.website-files.com/65df4293e0416f0fd8da508b/6aeb2d4870ef25f29db876c9_2026.10.31\%20Factsheet\%20oktober\%20Market\%20Stability\%20Fund\%20Final.pdf}{\emph{Factsheet oktober 2026}}, 31 October 2026, p.~3.
+
+\bibitem{msffacts}
+Market Stability Fund, \href{https://marketstabilityfund.com/factsheets}{\emph{Factsheets}}, monthly archive.
+
+\bibitem{policy}
+Vuurenvaart Vermogensbeheer, \href{https://vuurenvaart.nl/wp-content/uploads/2025/11/Beleggingsbeleid.pdf}{\emph{Beleggingsbeleid}}, investment policy.
+
+\bibitem{amc}
+Vuurenvaart Vermogensbeheer, \href{https://vuurenvaart.nl/wp-content/uploads/2023/05/Report_AMC_DE000A3G0ST7_2023-05-04.pdf\#page=2}{\emph{Portfolio report for AMC DE000A3G0ST7}}, 4 May 2023, p.~2.
+
+\bibitem{trust}
+Trustus, \href{https://www.trustus.nl/beleggingsfondsen/trustus-structured-products-strategie}{\emph{Trustus Structured Products Strategie}}.
+
+\bibitem{laaken}
+Laaken Asset Management, \href{https://www.laaken.nl/beleggingsstrategie/}{\emph{Beleggingsstrategie}}, section on liquidity.
+
+\bibitem{lexifi}
+LexiFi, \href{https://www.lexifi.com/features/diagnose/}{\emph{Diagnose}}, product data and analysis.
+
+\bibitem{quantilia}
+Quantilia, \href{https://www.quantilia.com/structured-products-monitoring/}{\emph{Structured products monitoring with lifecycle tracking}}.
+
+\bibitem{prospectus}
+Market Stability Fund, \href{https://cdn.prod.website-files.com/65df4293e0416f0fd8da508b/6a9a886a5c6d40503c4dab20_2026.09.01\%20Prospectus\%20Market\%20Stability\%20Fund.pdf}{\emph{Prospectus}}, 1 September 2026, \S\S\,8.5--8.8.
+
+\bibitem{msfdocs}
+Market Stability Fund, \href{https://marketstabilityfund.com/participeren}{\emph{Participeren}}, fund documentation and prospectus archive.
+
+\end{thebibliography}
+\endgroup
+\end{document}
