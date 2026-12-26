@@ -1,14 +1,16 @@
 # Quant training progress
 
-Last updated 21 December 2026.
+Last updated 26 December 2026.
 
 ## Current focus and next step
 
-**Separate structured-products investigation.** For Zak's research on equity-linked autocallables, resume from the [research log](research/structured_products/RESEARCH_LOG.md) and [conversation](research/structured_products/TRANSCRIPT.md). Discuss the economics of the conditional coupon directly. Skip Exercise 1.1. The LaTeX and PDF report is on hold. The training sequence below is unchanged.
+**Current position.** [Project 10 · Triple Dutch 15](notebooks/10_triple_dutch_monte_carlo.ipynb) is in progress. Zak is still writing the theory preliminaries. The draft reaches the integration of the transformed process. The simulation exercises are open.
 
-**Current position.** Projects 6–9 are complete as guided practice. [Case 5](notebooks/09_three_note_stress_test.ipynb) brings the three note payoffs together in a discounted portfolio report. The [Note A cap test](tests/test_index_note.py) closes the outstanding Case 4 check as well. Zak confirmed that he gave the desk explanation verbally.
+**Next session.** Resume in the theory cell just after the choice of the logarithm. Ask Zak to differentiate $f'(S)=1/S$ and check the sign of the correction in his drift coefficient. Let him work through that first. Then ask what the integrated expression gives at $T=0$ and how it relates to the starting share price. Leave the derivation and first implementation to him.
 
-**Suggested next session.** No new case has been selected. For the existing pandas follow-up, review [`participation_note_payoff`](src/options_lab/participation_note.py) with Zak. Start by asking which values need one result per scenario. Let him try replacing the loop with grouped operations and column-wise calculations. Compare readability and check all five case rows, including missing breach dates, against the existing output. Recheck the Case 5 totals and run pytest.
+**Separate structured-products investigation.** For Zak's research on equity-linked autocallables, resume from the [research log](research/structured_products/RESEARCH_LOG.md) and [conversation](research/structured_products/TRANSCRIPT.md). Discuss the economics of the conditional coupon directly. Skip Exercise 1.1. The LaTeX and PDF report is on hold.
+
+**Deferred pandas follow-up.** Projects 6–9 are complete as guided practice. Review [`participation_note_payoff`](src/options_lab/participation_note.py) with Zak. Start by asking which values need one result per scenario. Let him try replacing the loop with grouped operations and column-wise calculations. Compare readability and check all five case rows, including missing breach dates, against the existing output. Recheck the Case 5 totals and run pytest.
 
 **Other open practice.** Write a small boundary test unaided for a fresh path-dependent payoff. Practise distinguishing a scalar from a Series, reducing a Boolean mask, and checking for a missing date with `isna()`.
 
@@ -342,6 +344,16 @@ On 24 November all saved Project 4 code cells were executed sequentially in a fr
 **Session close.** The assistant added the dated payment display and written recap to the notebook. The portfolio calculations and Zak's assertions are unchanged.
 
 **Completion verification, 17 December 2026.** Ran the saved code in notebooks 05–09 from the repository root on Python 3.14.0. Checked all four book totals, discounted position values and changes from BASE, the 16 payments over nine scenario-date rows and both discounted T payments in X. Missing and duplicate fixings each triggered the expected assertion. All 11 pytest tests passed with `-o pythonpath=src`.
+
+## Project 10 · Triple Dutch 15 under the physical and risk-neutral measures
+
+**Interim checkpoint, 26 December 2026.** The [notebook](notebooks/10_triple_dutch_monte_carlo.ipynb) grew out of the structured-products investigation. The aim is to compare principal-loss probabilities under $\mathbb{P}$ and $\mathbb{Q}$ and then value a contingent payment. Both the preliminaries and the project remain unfinished.
+
+- **Written so far.** Zak starts with deterministic exponential growth, introduces multiplicative Brownian noise and uses the scaling of increments in a Taylor expansion to motivate Itô’s lemma. He chooses a logarithmic change of variable to make the diffusion coefficient constant, writes the left-endpoint sum and telescopes the integral of a constant integrand. The draft stops at the expression for the transformed process over a fixed horizon.
+- **Worked through in discussion.** Zak connected the logarithmic transformation to changing coordinates in mechanics. We compared the sum of relative price increments with the telescoping log increments and traced the difference to quadratic variation. For the Brownian integrand, Zak recovered the zero expectation of the Itô integral and the right-endpoint expectation of $T$. He identified that the right endpoint contains the same increment being multiplied, linking the difference to information available when choosing a holding.
+- **Before simulation.** Revisit the drift sign and initial condition above. Distinguish the level of the transformed process from its increment, use consistent time labels and distinguish a single terminal draw from a simulated path. There is also an unclosed inline maths delimiter after `X_t = f(S_t)`.
+- **Still ahead.** Finish the derivation under each measure, predict Adyen’s mean price on 15 February 2027 and check paired paths with a recorded seed. Then tackle the three correlated shares, autocall and knock-in boundaries, Monte Carlo uncertainty, the €300 claim and sensitivity to correlation. Keep the 13 August 2026 starting closes separate from the original February reference prices used for barrier tests.
+- **Verification.** Read all ten saved cells and ran the imports in the project environment. The three exercise code cells are empty. No simulation results have been produced or checked.
 
 ## Environment, verification and repository history
 
