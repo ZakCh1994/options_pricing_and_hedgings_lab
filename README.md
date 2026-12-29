@@ -15,6 +15,7 @@ A learning portfolio of derivative pricing, simulation and risk analysis in Pyth
 | 7 | [Participation Note barrier reconciliation](notebooks/07_participation_note_barrier_reconciliation.ipynb) | European and American barriers, observation cutoffs and upside participation |
 | 8 | [Index Guarantee Note repayment reconciliation](notebooks/08_index_guarantee_note_repayment_reconciliation.ipynb) | Scheduled fixing averages, principal protection and capped participation |
 | 9 | [Three-note stress test](notebooks/09_three_note_stress_test.ipynb) | Dated cash flows, discounting and position contributions to portfolio stress |
+| 10 | [Triple Dutch 15 Monte Carlo](notebooks/10_triple_dutch_monte_carlo.ipynb) | In progress · Itô’s lemma, physical and risk-neutral measures, and path simulation |
 
 Project 4 uses synthetic positions and market data to estimate scenario P&L with fixed deltas and identify positions with missing market coverage. [Positions data](data/04_option_portfolio_spot_shock/positions.csv) · [Market data](data/04_option_portfolio_spot_shock/market.csv)
 
@@ -25,6 +26,18 @@ Project 6 reconciles separate premium and principal payments across three synthe
 Project 7 reconciles European and American maturity repayments across five synthetic paths. The notebook includes a hand calculation and explains how an earlier breach and a close near the barrier affect repayment. A pytest check covers exact barrier equality. [Scenario data](data/07_participation_note_barrier_reconciliation/scenario_paths.csv) · [Calculation](src/options_lab/participation_note.py) · [Test](tests/test_participation_note.py)
 
 Project 8 compares two Index Guarantee Notes across five paths. Only scheduled closes enter the average. In S2, excluding an extra close gives a Final Value of 96% and repayments of €960 for A and €900 for B. A separate test checks that Note A repays €1,300 per €1,000 nominal at both 120% and 125%. [Scenario data](data/08_index_guarantee_note_repayment_reconciliation/scenario_paths.csv) · [Calculation](src/options_lab/index_note.py) · [Cap test](tests/test_index_note.py)
+
+### Vectorised note calculations
+
+Notebooks 6–8 each run the original loop and a vectorised pandas calculation on the same inputs. The tests check the results against each other and against expected cash amounts. The Trigger Note needs one row per active observation, including the autocall date. The other two notes need one row per scenario.
+
+| Note | Vectorised calculation | Original, 1,500 scenarios | Vectorised, 1,500 scenarios | Speedup |
+| --- | --- | ---: | ---: | ---: |
+| Trigger | [Grouped cumulative counts for coupon memory and autocall](src/trigger_note_v2.py) | 1,714.36 ms | 35.04 ms | 48.9× |
+| Participation | [Grouped breach flags and first breach dates](src/options_lab/participation_note_v2.py) | 543.73 ms | 6.08 ms | 89.4× |
+| Index Guarantee | [Scheduled averages, final closes and capped gains](src/options_lab/index_note_v2.py) | 542.24 ms | 6.97 ms | 77.8× |
+
+These are local median runtimes on Python 3.14.0, pandas 3.1.1 and NumPy 2.5.0. Each benchmark replicated the case paths with unique scenario labels, shuffled the rows with seed 42 and verified the outputs before timing the function calls. Input preparation was excluded. The Trigger Note used three timed runs per version and the others used five. The original functions were faster on the small case datasets. The larger runs varied scenario count while keeping each path’s length fixed.
 
 ### Project 9 · Three notes, one closing level
 
@@ -43,7 +56,7 @@ BASE and X have the same average close and the same €21,580 undiscounted total
 
 ## Repository guide
 
-Reusable calculations live in `src/options_lab/`. For bond pricing, import `bond_prices` from `options_lab.bonds`. Automated checks live in `tests/`, and the training handoff records project status and open learning tasks. [Bond pricing module](src/options_lab/bonds.py) · [Training handoff](TRAINING_PROGRESS.md)
+Most reusable calculations live in `src/options_lab/`. Notebook 6 imports the vectorised Trigger Note directly from `src/trigger_note_v2.py`. Project 9 still imports the original note functions. Automated checks live in `tests/`, and the training handoff records project status and open learning tasks. [Bond pricing module](src/options_lab/bonds.py) · [Training handoff](TRAINING_PROGRESS.md)
 
 ## Set up and run
 

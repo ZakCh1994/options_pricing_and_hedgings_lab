@@ -1,6 +1,7 @@
 import pandas as pd
 
 from options_lab.trigger_note import trigger_note_cash_flow
+from trigger_note_v2 import trigger_note_cash_flow_v2
 
 
 SCENARIO_PATHS = pd.DataFrame({
@@ -60,3 +61,30 @@ def test_close_after_autocall_does_not_change_cash_flows():
 
     pd.testing.assert_frame_equal(result_1, result_2)
     assert result_1["event"].iloc[-1] == "autocall"
+
+
+def test_vectorised_cash_flows_match_original_across_scenarios():
+    # T1 autocalls. T2 misses two premiums, recovers at 80% and matures at 60%.
+    maturity_path = SCENARIO_PATHS.assign(
+        scenario="T2",
+        index_a_close=[150, 210, 160, 120],
+        index_b_close=[1000, 750, 1000, 1000],
+    )
+    paths = pd.concat([SCENARIO_PATHS, maturity_path], ignore_index=True)
+    paths = paths.sample(frac=1, random_state=42)
+    inputs = dict(
+        scenario_paths=paths,
+        index_start_dictionary=INITIAL_INDEX_VALUE,
+        nominal=NOMINAL,
+        premium=PREMIUM_RATE,
+        payment_dates=PAYMENT_DATES,
+        premium_barrier=PREMIUM_BARRIER,
+        autocall_barrier=AUTOCALL_BARRIER,
+        protection_barrier=PROTECTION_BARRIER,
+    )
+
+    original = trigger_note_cash_flow(**inputs)
+    vectorised = trigger_note_cash_flow_v2(**inputs)
+
+    pd.testing.assert_frame_equal(vectorised, original, check_exact=True)
+    assert vectorised["total_in_euros"].tolist() == [140, 2140, 0, 0, 420, 1200]

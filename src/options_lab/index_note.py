@@ -49,7 +49,7 @@ def index_note_payoff_comparison(scenario_paths,
         # Building up a dictionary with all the calculated values
         dictionary = {"scenario": scenario,
                     "last_scheduled_close": index_last_close,
-                    "nomralised_final_value": final_index_change,
+                    "normalised_final_value": final_index_change,
                     "index_A_repayment": nominal_A_calc,
                     "index_B_repayment": nominal_B_calc,
                     "difference": nominal_A_calc - nominal_B_calc}

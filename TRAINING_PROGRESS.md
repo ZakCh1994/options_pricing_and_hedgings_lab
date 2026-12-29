@@ -1,16 +1,16 @@
 # Quant training progress
 
-Last updated 26 December 2026.
+Last updated 29 December 2026.
 
 ## Current focus and next step
 
-**Current position.** [Project 10 · Triple Dutch 15](notebooks/10_triple_dutch_monte_carlo.ipynb) is in progress. Zak is still writing the theory preliminaries. The draft reaches the integration of the transformed process. The simulation exercises are open.
+**Current position.** Zak paused Project 10 for case-interview practice and completed the pandas refactors of Projects 6–8. Each notebook now runs the original and vectorised versions. The [benchmark table](README.md#vectorised-note-calculations) records timings at 1,500 scenarios. Project 9 still uses the original functions.
 
-**Next session.** Resume in the theory cell just after the choice of the logarithm. Ask Zak to differentiate $f'(S)=1/S$ and check the sign of the correction in his drift coefficient. Let him work through that first. Then ask what the integrated expression gives at $T=0$ and how it relates to the starting share price. Leave the derivation and first implementation to him.
+**Suggested next interview drill.** Give Zak a Trigger Note with an incomplete payment schedule. Ask him to predict what happens when an active observation has no matching payment date, then let him write a failing test and decide how to validate the input. The current vectorised lookup can quietly return a missing date. Keep repeat practice in the separate drills project.
 
 **Separate structured-products investigation.** For Zak's research on equity-linked autocallables, resume from the [research log](research/structured_products/RESEARCH_LOG.md) and [conversation](research/structured_products/TRANSCRIPT.md). Discuss the economics of the conditional coupon directly. Skip Exercise 1.1. The LaTeX and PDF report is on hold.
 
-**Deferred pandas follow-up.** Projects 6–9 are complete as guided practice. Review [`participation_note_payoff`](src/options_lab/participation_note.py) with Zak. Start by asking which values need one result per scenario. Let him try replacing the loop with grouped operations and column-wise calculations. Compare readability and check all five case rows, including missing breach dates, against the existing output. Recheck the Case 5 totals and run pytest.
+**When returning to [Project 10](notebooks/10_triple_dutch_monte_carlo.ipynb).** Zak has derived the terminal share price for a generic drift. Resume at Section 1. Ask what the drift represents under each measure and how dividends enter. Leave the two expressions, Adyen mean prediction and first simulation to him.
 
 **Other open practice.** Write a small boundary test unaided for a fresh path-dependent payoff. Practise distinguishing a scalar from a Series, reducing a Boolean mask, and checking for a missing date with `isna()`.
 
@@ -296,6 +296,10 @@ On 24 November all saved Project 4 code cells were executed sequentially in a fr
 
 **Training follow-up, complete.** Zak completed the coupon-memory follow-up in the separate drills project. The 6 December drill handoff records a 25-minute first attempt, followed by corrections and verification of coupon catch-up, autocall and maturity repayments.
 
+**Vectorisation, 28–29 December 2026.** Zak built the [second version](src/trigger_note_v2.py) with guidance. He aligned starting prices by column name, used a row minimum for the worst-of and broadcast maturity dates with grouped `transform`. A grouped `cummax` followed by a grouped shift keeps the autocall row active and excludes later observations. Grouping by scenario and the cumulative number of eligible coupons resets the missed-coupon counter. Zak used `cumcount` and `map` for payment dates. The new comparison test combines an early redemption and a path with two missed coupons, catch-up and a loss at maturity.
+
+**Complexity discussion.** Zak derived the cost of the old redemption-date list searches on a path without early redemption. For $N$ scenarios and $M$ observations per scenario this step takes $O(NM^2)$ versus $O(NM)$ for the Boolean comparison once the maturity dates are available. Both are linear in $N$ at fixed $M$. The measured speedups cover the full functions, including sorting, and do not establish the scaling in $M$.
+
 ## Project 7 · Participation Note barrier reconciliation
 
 **Status, 7 December 2026.** Complete as guided synthetic interview practice. The [notebook](notebooks/07_participation_note_barrier_reconciliation.ipynb) applies the [payoff function](src/options_lab/participation_note.py) to five [scenario paths](data/07_participation_note_barrier_reconciliation/scenario_paths.csv) and reports the final close, first American breach date, both repayments and American minus European.
@@ -306,6 +310,8 @@ On 24 November all saved Project 4 code cells were executed sequentially in a fr
 
 **Completion verification, 7 December 2026.** Executed the saved notebook code from the repository root and `notebooks/` in fresh Python processes. All five rows matched independent benchmarks, including breach dates and differences. All ten pytest tests passed.
 
+**Vectorisation, 29 December 2026.** Zak used grouped `any` on strict breach flags, the minimum breach date and the final close. He aligned Series by scenario in a DataFrame before resetting the index. The [second version](src/options_lab/participation_note_v2.py) counts nominal once after recovery, keeps protection at exactly 70% if no earlier breach occurred and reports closes in index points. He corrected the swapped repayment labels. The five case rows matched exactly, including missing breach dates. Another 343 synthetic paths agreed within €0.0000000001. The [tests](tests/test_participation_note.py) include repeated breaches in unordered data and recovery to or above the starting level.
+
 ## Project 8 · Index Guarantee Note repayment reconciliation
 
 **Complete, 17 December 2026.** The [Case 4 notebook](notebooks/08_index_guarantee_note_repayment_reconciliation.ipynb) and [payoff function](src/options_lab/index_note.py) reconcile both notes across five [synthetic scenarios](data/08_index_guarantee_note_repayment_reconciliation/scenario_paths.csv). The notebook reports the last scheduled close, normalised Final Value, both repayments and A minus B.
@@ -314,6 +320,8 @@ On 24 November all saved Project 4 code cells were executed sequentially in a fr
 - **Write-up.** The S2 hand check gives a Final Value of 240 points, or 96% of the starting level. Note A repays €960 and Note B repays €900, a difference of €60. The product-control explanation compares the fixing averages for S2 and S3 and identifies the cap as the main driver in S5.
 - **10 December verification.** Ran the saved notebook code in fresh Python processes from the repository root and `notebooks/`. All five rows matched independent benchmarks, including Note A at and above the cap. The ten existing pytest tests passed.
 - **17 December boundary test.** Zak wrote the [Note A test](tests/test_index_note.py) using Z from Case 5. Changing only the 2028 close from 160 to 175 moves the normalised average from 120% to 125%. Both paths pay €1,300 per note. The test checks each amount independently and then compares the two results.
+
+**Vectorisation, 29 December 2026.** Zak used named aggregations for the mean and last scheduled close, then `clip` for Note A’s cap. He caught overlapping masks in S2 and distinguished Note B’s €900 protected amount from the €1,000 basis for participation. The [second version](src/options_lab/index_note_v2.py) matches the original across all five paths. Both versions use the corrected column name `normalised_final_value`. The expanded tests check the full case and the 90%, 100% and 120% boundaries.
 
 ## Project 9 · Three-note stress test
 
@@ -345,17 +353,21 @@ On 24 November all saved Project 4 code cells were executed sequentially in a fr
 
 **Completion verification, 17 December 2026.** Ran the saved code in notebooks 05–09 from the repository root on Python 3.14.0. Checked all four book totals, discounted position values and changes from BASE, the 16 payments over nine scenario-date rows and both discounted T payments in X. Missing and duplicate fixings each triggered the expected assertion. All 11 pytest tests passed with `-o pythonpath=src`.
 
+**Integration check, 29 December 2026.** Temporarily substituted all three vectorised functions in memory. All dated cash-flow values matched the original for Note A with either Participation Note variant. The four American book totals above were unchanged. Switching to European protection changed only Y, to €19,586. The saved portfolio module still uses the originals. The comparison allowed numeric dtype differences because the original Trigger Note can return integer principal amounts where v2 uses floats.
+
 ## Project 10 · Triple Dutch 15 under the physical and risk-neutral measures
 
 **Interim checkpoint, 26 December 2026.** The [notebook](notebooks/10_triple_dutch_monte_carlo.ipynb) grew out of the structured-products investigation. The aim is to compare principal-loss probabilities under $\mathbb{P}$ and $\mathbb{Q}$ and then value a contingent payment. Both the preliminaries and the project remain unfinished.
 
 - **Written so far.** Zak starts with deterministic exponential growth, introduces multiplicative Brownian noise and uses the scaling of increments in a Taylor expansion to motivate Itô’s lemma. He chooses a logarithmic change of variable to make the diffusion coefficient constant, writes the left-endpoint sum and telescopes the integral of a constant integrand. The draft stops at the expression for the transformed process over a fixed horizon.
 - **Worked through in discussion.** Zak connected the logarithmic transformation to changing coordinates in mechanics. We compared the sum of relative price increments with the telescoping log increments and traced the difference to quadratic variation. For the Brownian integrand, Zak recovered the zero expectation of the Itô integral and the right-endpoint expectation of $T$. He identified that the right endpoint contains the same increment being multiplied, linking the difference to information available when choosing a holding.
-- **Before simulation.** Revisit the drift sign and initial condition above. Distinguish the level of the transformed process from its increment, use consistent time labels and distinguish a single terminal draw from a simulated path. There is also an unclosed inline maths delimiter after `X_t = f(S_t)`.
+- **Update by 29 December.** Zak corrected the sign of the log drift, restored the initial log price and exponentiated to obtain the terminal share price. In discussion he distinguished conditional and unconditional expectations for Brownian motion. We also discussed martingales, dividends and total return. The written derivations under each measure are still open. Check time labels and the unclosed inline maths delimiter after `X_t = f(S_t)` when resuming.
 - **Still ahead.** Finish the derivation under each measure, predict Adyen’s mean price on 15 February 2027 and check paired paths with a recorded seed. Then tackle the three correlated shares, autocall and knock-in boundaries, Monte Carlo uncertainty, the €300 claim and sensitivity to correlation. Keep the 13 August 2026 starting closes separate from the original February reference prices used for barrier tests.
 - **Verification.** Read all ten saved cells and ran the imports in the project environment. The three exercise code cells are empty. No simulation results have been produced or checked.
 
 ## Environment, verification and repository history
+
+- **29 December 2026.** All 21 pytest checks passed. Ran the saved code in notebooks 06–09 and the imports in 10. The three vectorised case tables matched the originals. Zak wrote the vectorised calculations, with progressively less guidance. The assistant added notebook comparisons and regression tests, ran the benchmarks and checked Project 9.
 
 - **7 November 2026:** seven tests passed on the desktop using `.venv` and `PYTHONPATH=src`. The initial sandbox launch failed; the authorised run outside the sandbox succeeded. No fresh tests were run on 9 or 10 November.
 - **7 November 2026:** Git was available; branch `main` tracked `origin/main`, with no divergence from the locally stored remote reference. No fresh remote fetch was performed. This is historical state, not a current sync check.
